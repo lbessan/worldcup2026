@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wc-ink: #0B0F1F;
+  --wc-paper: #F4F1EA;
+  --wc-cyan: #00C2FF;
+  --wc-magenta: #FF2A7F;
+  --wc-lime: #C6FF3D;
+  --wc-orange: #FF7A1A;
+}
+
+html, body {
+  min-height: 100%;
+  background-color: var(--wc-ink);
+  color: var(--wc-paper);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fondo con grid sutil + glow del gradiente WC2026 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(0,194,255,0.18), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(255,42,127,0.18), transparent 45%),
+    radial-gradient(circle at 60% 30%, rgba(255,122,26,0.10), transparent 50%);
+}
+
+#__next, main, .app-shell { position: relative; z-index: 1; }
+
+@layer components {
+  .wc-card {
+    @apply rounded-2xl bg-wc-slate/60 backdrop-blur border border-white/5 shadow-xl;
+  }
+  .wc-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5
+           font-semibold text-sm transition-all duration-150
+           focus:outline-none focus:ring-2 focus:ring-wc-cyan/60
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .wc-btn-primary {
+    @apply wc-btn bg-wc-gradient text-wc-ink shadow-wc-glow hover:brightness-110;
+  }
+  .wc-btn-ghost {
+    @apply wc-btn bg-white/5 hover:bg-white/10 text-wc-paper border border-white/10;
+  }
+  .wc-input {
+    @apply w-full rounded-xl bg-wc-slate/70 border border-white/10 px-3 py-2.5
+           text-wc-paper placeholder-white/40
+           focus:outline-none focus:ring-2 focus:ring-wc-cyan/60 focus:border-wc-cyan/40;
+  }
+  .wc-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5
+           text-xs font-semibold uppercase tracking-wide;
+  }
+  .stage-group         { @apply bg-wc-cyan/15    text-wc-cyan; }
+  .stage-knockout      { @apply bg-wc-magenta/15 text-wc-magenta; }
+  .stage-final         { @apply bg-wc-lime/15    text-wc-lime; }
+  .status-live         { @apply bg-wc-magenta/20 text-wc-magenta animate-pulse; }
+  .status-finished     { @apply bg-white/10      text-white/60; }
+  .status-scheduled    { @apply bg-wc-cyan/15    text-wc-cyan; }
+}
+
+/* Scrollbar dark-themed */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
