@@ -28,19 +28,37 @@ export default async function FixturePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: matches } = await supabase
-    .from("matches")
-    .select(`
-      id, kickoff_at, stage, group_code, matchday, status, venue, city,
-      home_goals, away_goals,
-      home:home_team_id ( id, name, short_name, flag_url ),
-      away:away_team_id ( id, name, short_name, flag_url ),
-      predictions ( home_goals, away_goals, locked_at )
-    `)
-    .eq("predictions.user_id", user!.id)
-    .order("kickoff_at", { ascending: true });
+  // Hacemos dos queries y mergeamos en JS — evitamos el inner-join implícito
+  // de PostgREST cuando filtrás un embed.
+  const [matchesRes, predictionsRes] = await Promise.all([
+    supabase
+      .from("matches")
+      .select(`
+        id, kickoff_at, stage, group_code, matchday, status, venue, city,
+        home_goals, away_goals,
+        home:home_team_id ( id, name, short_name, flag_url ),
+        away:away_team_id ( id, name, short_name, flag_url )
+      `)
+      .order("kickoff_at", { ascending: true }),
+    supabase
+      .from("predictions")
+      .select("match_id, home_goals, away_goals, locked_at")
+      .eq("user_id", user!.id),
+  ]);
 
-  const rows = (matches ?? []) as unknown as MatchRow[];
+  const predByMatch = new Map<string, { home_goals: number; away_goals: number; locked_at: string | null }>();
+  for (const p of predictionsRes.data ?? []) {
+    predByMatch.set((p as any).match_id, {
+      home_goals: (p as any).home_goals,
+      away_goals: (p as any).away_goals,
+      locked_at: (p as any).locked_at,
+    });
+  }
+
+  const rows: MatchRow[] = ((matchesRes.data ?? []) as any[]).map((m) => ({
+    ...m,
+    predictions: predByMatch.has(m.id) ? [predByMatch.get(m.id)!] : [],
+  }));
 
   // Agrupar por fecha (día)
   const byDate = new Map<string, MatchRow[]>();

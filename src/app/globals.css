@@ -5,10 +5,12 @@
 :root {
   --wc-ink: #0B0F1F;
   --wc-paper: #F4F1EA;
+  --wc-purple: #6E2BFF;
+  --wc-red: #E81A2C;
+  --wc-lime: #C6FF3D;
+  --wc-gold: #D4AF37;
   --wc-cyan: #00C2FF;
   --wc-magenta: #FF2A7F;
-  --wc-lime: #C6FF3D;
-  --wc-orange: #FF7A1A;
 }
 
 html, body {
@@ -19,7 +21,8 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fondo con grid sutil + glow del gradiente WC2026 */
+/* Fondo con manchas radiales tomadas del wordmark oficial:
+   purple dominante, red de acento, lime al fondo. */
 body::before {
   content: "";
   position: fixed;
@@ -27,9 +30,9 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background-image:
-    radial-gradient(circle at 15% 10%, rgba(0,194,255,0.18), transparent 40%),
-    radial-gradient(circle at 85% 90%, rgba(255,42,127,0.18), transparent 45%),
-    radial-gradient(circle at 60% 30%, rgba(255,122,26,0.10), transparent 50%);
+    radial-gradient(circle at 12% 8%,  rgba(110, 43, 255, 0.30), transparent 45%),
+    radial-gradient(circle at 88% 92%, rgba(232, 26,  44,  0.22), transparent 50%),
+    radial-gradient(circle at 60% 50%, rgba(198, 255, 61,  0.06), transparent 60%);
 }
 
 #__next, main, .app-shell { position: relative; z-index: 1; }
@@ -41,11 +44,11 @@ body::before {
   .wc-btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5
            font-semibold text-sm transition-all duration-150
-           focus:outline-none focus:ring-2 focus:ring-wc-cyan/60
+           focus:outline-none focus:ring-2 focus:ring-wc-purple/60
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .wc-btn-primary {
-    @apply wc-btn bg-wc-gradient text-wc-ink shadow-wc-glow hover:brightness-110;
+    @apply wc-btn bg-wc-gradient text-white shadow-wc-glow hover:brightness-110;
   }
   .wc-btn-ghost {
     @apply wc-btn bg-white/5 hover:bg-white/10 text-wc-paper border border-white/10;
@@ -53,18 +56,18 @@ body::before {
   .wc-input {
     @apply w-full rounded-xl bg-wc-slate/70 border border-white/10 px-3 py-2.5
            text-wc-paper placeholder-white/40
-           focus:outline-none focus:ring-2 focus:ring-wc-cyan/60 focus:border-wc-cyan/40;
+           focus:outline-none focus:ring-2 focus:ring-wc-purple/60 focus:border-wc-purple/40;
   }
   .wc-chip {
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5
            text-xs font-semibold uppercase tracking-wide;
   }
-  .stage-group         { @apply bg-wc-cyan/15    text-wc-cyan; }
-  .stage-knockout      { @apply bg-wc-magenta/15 text-wc-magenta; }
+  .stage-group         { @apply bg-wc-purple/20  text-white; }
+  .stage-knockout      { @apply bg-wc-red/20     text-wc-red; }
   .stage-final         { @apply bg-wc-lime/15    text-wc-lime; }
-  .status-live         { @apply bg-wc-magenta/20 text-wc-magenta animate-pulse; }
+  .status-live         { @apply bg-wc-red/25     text-white animate-pulse; }
   .status-finished     { @apply bg-white/10      text-white/60; }
-  .status-scheduled    { @apply bg-wc-cyan/15    text-wc-cyan; }
+  .status-scheduled    { @apply bg-wc-purple/20  text-white; }
 }
 
 /* Scrollbar dark-themed */

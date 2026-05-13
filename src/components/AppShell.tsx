@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { CalendarDays, Home, Trophy, User } from "lucide-react";
 import { Logo } from "./Logo";
 
@@ -68,6 +69,20 @@ export function AppShell({
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 md:px-6 py-6 pb-24 md:pb-12">
         {children}
       </main>
+
+      {/* Footer institucional con event-logo */}
+      <footer className="hidden md:flex border-t border-white/5 mt-6">
+        <div className="mx-auto w-full max-w-6xl px-6 py-6 flex items-center justify-between gap-4 text-xs text-white/40">
+          <span>Prode 2026 · App interna para pronósticos</span>
+          <Image
+            src="/wc2026/event-logo.png"
+            alt="FIFA World Cup 2026 — United States · Canada · Mexico"
+            width={130}
+            height={80}
+            className="opacity-70 brightness-0 invert"
+          />
+        </div>
+      </footer>
 
       {/* Bottom nav (mobile) */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur bg-wc-ink/85 border-t border-white/5">

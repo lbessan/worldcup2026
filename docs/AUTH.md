@@ -67,9 +67,12 @@ Dashboard → Authentication → Providers → Azure:
 - Enabled: ON
 - Application (client) ID: del paso anterior
 - Secret Value: del paso anterior
-- Azure Tenant URL:
-  - Multi-tenant: `https://login.microsoftonline.com/common/v2.0`
-  - Single tenant: `https://login.microsoftonline.com/<TENANT_ID>/v2.0`
+- Azure Tenant URL (**SIN `/v2.0` al final** — Supabase lo agrega solo):
+  - Multi-tenant: `https://login.microsoftonline.com/common`
+  - Single tenant: `https://login.microsoftonline.com/<TENANT_ID>`
+
+> ⚠️ Si ponés `/v2.0` en la Tenant URL, Supabase arma la URL de OAuth con
+> `/v2.0/oauth2/v2.0/authorize` (duplicado) y Microsoft devuelve 404.
 
 ## 3. Redirect URLs en Supabase
 
