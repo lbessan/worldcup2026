@@ -4,25 +4,30 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createLeague(formData: FormData) {
+/**
+ * Server actions consumidos directamente por <form action={...}>.
+ * Por contrato con React/Next, devuelven Promise<void>.
+ * Los errores se comunican vía redirect con ?error=<código>.
+ */
+
+export async function createLeague(formData: FormData): Promise<void> {
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim() || null;
-  if (!name) return { ok: false as const, error: "Falta el nombre" };
+  if (!name) redirect("/ligas/nueva?error=missing_name");
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { ok: false as const, error: "No autenticado" };
+  if (!user) redirect("/login");
 
   const { data: profile } = await supabase
     .from("profiles")
     .select("organization_id")
     .eq("id", user.id)
     .single();
-  if (!profile) return { ok: false as const, error: "Perfil no encontrado" };
+  if (!profile) redirect("/ligas/nueva?error=no_profile");
 
-  // Generar join code vía RPC server-side
   const { data: codeRow } = await supabase.rpc("generate_join_code");
   const join_code = (codeRow as unknown as string) ?? randomCode();
 
@@ -38,7 +43,9 @@ export async function createLeague(formData: FormData) {
     .select("id")
     .single();
 
-  if (error || !league) return { ok: false as const, error: error?.message ?? "Error al crear" };
+  if (error || !league) {
+    redirect("/ligas/nueva?error=create_failed");
+  }
 
   await supabase.from("league_members").insert({
     league_id: league.id,
@@ -50,22 +57,24 @@ export async function createLeague(formData: FormData) {
   redirect(`/ligas/${league.id}`);
 }
 
-export async function joinLeague(formData: FormData) {
-  const codeRaw = String(formData.get("code") ?? "").trim().toUpperCase();
-  if (!codeRaw) return { ok: false as const, error: "Falta el código" };
+export async function joinLeague(formData: FormData): Promise<void> {
+  const codeRaw = String(formData.get("code") ?? "")
+    .trim()
+    .toUpperCase();
+  if (!codeRaw) redirect("/ligas/unirse?error=missing_code");
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { ok: false as const, error: "No autenticado" };
+  if (!user) redirect("/login");
 
   const { data: league } = await supabase
     .from("leagues")
     .select("id")
     .eq("join_code", codeRaw)
     .single();
-  if (!league) return { ok: false as const, error: "Código inválido" };
+  if (!league) redirect("/ligas/unirse?error=invalid_code");
 
   const { error } = await supabase.from("league_members").insert({
     league_id: league.id,
@@ -73,7 +82,7 @@ export async function joinLeague(formData: FormData) {
     role: "member",
   });
   if (error && !error.message.includes("duplicate")) {
-    return { ok: false as const, error: error.message };
+    redirect("/ligas/unirse?error=join_failed");
   }
 
   revalidatePath("/ligas");

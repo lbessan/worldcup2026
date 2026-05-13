@@ -4,7 +4,19 @@ import { createLeague } from "../actions";
 
 export const metadata = { title: "Crear liga" };
 
-export default function NuevaLigaPage() {
+const ERRORS: Record<string, string> = {
+  missing_name: "Necesitamos un nombre para la liga.",
+  no_profile: "No encontramos tu perfil. Refrescá y probá de nuevo.",
+  create_failed: "No se pudo crear la liga. Probá con otro nombre.",
+};
+
+export default async function NuevaLigaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+
   return (
     <div className="max-w-xl mx-auto space-y-4">
       <Link href="/ligas" className="inline-flex items-center gap-1 text-sm text-white/60 hover:text-wc-paper">
@@ -16,6 +28,12 @@ export default function NuevaLigaPage() {
         <p className="text-sm text-white/50 mt-1 mb-6">
           Solo personas de tu empresa van a poder verla y unirse con el código.
         </p>
+
+        {error && (
+          <div className="mb-4 rounded-lg border border-wc-magenta/30 bg-wc-magenta/10 text-wc-magenta text-sm px-3 py-2">
+            {ERRORS[error] ?? "Error inesperado."}
+          </div>
+        )}
 
         <form action={createLeague} className="space-y-4">
           <div>
