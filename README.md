@@ -29,7 +29,7 @@ Aplicación web para que empresas armen ligas internas de pronósticos del Mundi
 | UI | Componentes propios + shadcn/ui (Radix) |
 | Backend | Next.js Route Handlers + Server Actions |
 | DB / Auth / Realtime | Supabase (Postgres) |
-| Datos del Mundial | API-Football (api-football.com) |
+| Datos del Mundial | football-data.org (gratis, 10 req/min) |
 | Hosting | Vercel + Supabase Cloud |
 
 ## Estructura
@@ -45,13 +45,13 @@ prode/
 │   │   │   ├── ligas/           # Listado, crear, unirse, tabla
 │   │   │   └── perfil/
 │   │   ├── api/
-│   │   │   ├── sync-fixture/    # Cron: sincroniza fixture de API-Football
+│   │   │   ├── sync-fixture/    # Cron: sincroniza fixture
 │   │   │   └── sync-results/    # Cron: actualiza resultados + recalcula scores
 │   │   └── layout.tsx
 │   ├── components/              # Componentes UI reutilizables
 │   ├── lib/
 │   │   ├── supabase/            # Clients server / client / middleware
-│   │   ├── api-football/        # Wrapper API-Football
+│   │   ├── football-data/       # Wrapper football-data.org
 │   │   └── scoring/             # Lógica de puntaje
 │   └── types/
 ├── supabase/

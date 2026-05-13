@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getLiveFixtures, mapStatus } from "@/lib/api-football/client";
+import { getLiveMatches, mapStatus } from "@/lib/football-data/client";
 
 /**
  * Cron de Fase 2: actualiza goles/status para partidos en vivo.
- * Por ahora deja la base sincronizada sin recalcular scores
- * (el cálculo de puntaje vive en Fase 2).
+ * Por ahora deja la base sincronizada sin recalcular scores.
  *
  * Protección: header `x-cron-secret: $CRON_SECRET`.
  */
@@ -16,22 +15,21 @@ export async function POST(req: NextRequest) {
   }
 
   const admin = createAdminClient();
-  const live = await getLiveFixtures();
+  const live = await getLiveMatches();
 
-  const rows = live.response.map((f) => ({
-    api_id: f.fixture.id,
-    status: mapStatus(f.fixture.status.short),
-    home_goals: f.goals.home,
-    away_goals: f.goals.away,
-    home_goals_ht: f.score.halftime.home,
-    away_goals_ht: f.score.halftime.away,
+  const rows = live.matches.map((m) => ({
+    api_id: m.id,
+    status: mapStatus(m.status),
+    home_goals: m.score.fullTime.home,
+    away_goals: m.score.fullTime.away,
+    home_goals_ht: m.score.halfTime.home,
+    away_goals_ht: m.score.halfTime.away,
   }));
 
   if (rows.length === 0) {
     return NextResponse.json({ ok: true, live: 0 });
   }
 
-  // Upsert por api_id sin tocar el resto de las columnas.
   const { error } = await admin.from("matches").upsert(rows, { onConflict: "api_id" });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
