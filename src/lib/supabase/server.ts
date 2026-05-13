@@ -1,15 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import type { Database } from "@/types/database";
 
 /**
  * Cliente Supabase para Server Components, Server Actions y Route Handlers.
  * Lee/escribe cookies de sesión a través del store de Next.
+ *
+ * Nota: por ahora sin tipos generados. Cuando tengamos `supabase gen types`
+ * conectado, agregar el genérico <Database> a las dos llamadas de abajo.
  */
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return createServerClient<Database>(
+  return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -42,7 +44,7 @@ export function createAdminClient() {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("SUPABASE_SERVICE_ROLE_KEY no está configurada");
   }
-  return createSbClient<Database>(
+  return createSbClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } }
